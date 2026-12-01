@@ -206,8 +206,10 @@ do
     temp_audio="${OUTPUT_FOLDER}/temp.aac"
 
     # Convert the MP3 audio to AAC in the temporary file
-    echo ">>> Re-encoding audio from MP3 to AAC with volume amplification: $temp_audio"
-    ffmpeg -y -i "$audio_path" -c:a aac -ac 2 -ar 44100 -t "$audio_seconds" -filter:a "volume=3" "$temp_audio"
+    echo ">>> Re-encoding audio from MP3 to AAC with gain and peak limiting: $temp_audio"
+    # Leave about 2 dB of headroom for the AAC encodes.
+    ffmpeg -y -i "$audio_path" -c:a aac -ac 2 -ar 44100 -t "$audio_seconds" \
+        -filter:a "volume=3,alimiter=limit=0.794328:level=0:latency=1" "$temp_audio"
 
     # Check if the temporary audio was created successfully
     if [ ! -f "$temp_audio" ]; then

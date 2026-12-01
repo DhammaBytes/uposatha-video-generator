@@ -3,26 +3,48 @@ _output/
 _organized/
 chants_resized/
 
-# Source media folders (large files, not for version control)
+# Local schedules, calendar scans, and client settings
+/planning/
+/calend */
+/calendar */
+/calendars/
+/.claude/
+.env
+.env.*
+
+# Local source media, including archived photos
 chants/
 photos/
+old_photos/
 talks/
 static/
 
-# Keep dates.txt (not a media file)
-!dates.txt
+# Python cache files
+__pycache__/
+*.py[cod]
 
 # Media files (safety net)
-*.mp4
-*.mp3
-*.png
-*.jpg
-*.jpeg
+*.[Mm][Pp]4
+*.[Mm][Pp]3
+*.[Pp][Nn][Gg]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Hh][Ee][Ii][Cc]
+*.[Hh][Ee][Ii][Ff]
+*.[Ww][Ee][Bb][Pp]
+*.[Tt][Ii][Ff]
+*.[Tt][Ii][Ff][Ff]
+*.[Gg][Ii][Ff]
+*.avif
 *.aac
 *.wav
+*.flac
+*.m4a
 *.mov
 *.avi
 *.mkv
+*.webm
+*.m4v
 
 # macOS
 .DS_Store

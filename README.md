@@ -7,7 +7,8 @@ Scripts for generating meditation videos for Metta Parisa Uposatha meditation me
 ```
 uposatha/
 ├── scripts/                    # All generation scripts
-│   ├── uposatha_generator.sh   # Main video generator
+│   ├── render_year.py          # Render and organize a year from the local bucket
+│   ├── uposatha_generator.sh   # Render individual talks
 │   ├── generate_intro.sh       # Creates Intro.mp4 from image
 │   ├── generate_ending.sh      # Creates Ending.mp4 sequence
 │   └── resize_chants.sh        # Resizes chant videos to 1280x720
@@ -54,6 +55,17 @@ Each generated Uposatha video follows this sequence:
 
 ## Scripts
 
+### Render a year from the bucket
+
+Keep the actual talk bucket in `planning/talk-buckets.txt` and any calendar in `planning/<year>/dates.txt`. These files, source media, and renders are local inputs and outputs. The bucket is tab-separated. A `[YYYY]` section uses the columns `Meeting date`, `State`, `File prefix`, `Observance`, `Source date`, `Talk`, `MP3 URL`, and `Notes`. Use `SCHEDULED` for audio and `CARRY_OVER` for an existing video. Fill in `Observance` for special days.
+
+```sh
+python3 scripts/render_year.py 2028 --check
+python3 scripts/render_year.py 2028
+```
+
+The renderer reads the meeting date and file prefix from each assignment, including special days and carry-overs. It uses a matching local MP3 or downloads the assigned URL. It files each finished video in `_organized/YYYY-MM-DD/` and reuses matching videos on a rerun. See `AGENTS.md` for the annual planning workflow.
+
 ### Main Generator
 
 Generates complete Uposatha videos by combining all segments.
@@ -63,7 +75,7 @@ Generates complete Uposatha videos by combining all segments.
 2. Sorts talks and chants alphabetically; shuffles photos randomly
 3. For each talk, creates a video with the photo as background
 4. Scales and pads all content to 1280x720 resolution
-5. Normalizes audio (converts to AAC, boosts volume 3x for talks)
+5. Converts talk audio to AAC, applies 3× gain and limits peaks
 6. Concatenates: Intro → Bows → Chant → Bowl → Talk with photo
 7. Rotates to the next chant video every 4 talks
 8. Sets frequent keyframes for smooth playback in all players
@@ -149,9 +161,9 @@ Resizes chant videos to 1280x720 resolution for compatibility.
 
 ---
 
-### Date Organizer
+### Legacy Date Organizer
 
-Organizes generated videos into dated directories based on `dates.txt`.
+Organizes generated videos into dated directories based on `dates.txt`. Use the year renderer above for the complete bucket schedule.
 
 ```bash
 ./scripts/organize_by_date.sh
@@ -180,12 +192,13 @@ Organizes generated videos into dated directories based on `dates.txt`.
 All scripts use consistent encoding to avoid concatenation issues:
 - Keyframe interval: 180 frames
 - DAR/SAR normalization for seamless transitions
-- Audio volume boost: 3x (for talks)
+- Talk audio gain: 3× with peak limiting
 
 ## Requirements
 
 - zsh shell (default on macOS; available on Linux and Windows WSL)
 - ffmpeg and ffprobe installed
+- Python 3 and curl for the year renderer
 - Perl (included with macOS and most Linux distributions)
 
 ## Troubleshooting
